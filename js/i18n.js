@@ -50,6 +50,7 @@ const ja = {
   'main.outputLabel': '出力:',
   'main.copyTitle': 'クリップボードにコピー',
   'main.copyToast': 'コピーしました！',
+  'main.copyFailed': 'コピーできませんでした。選択された結果を手動でコピーしてください。',
   'main.vizAria': '対応関係の表（横スクロール）',
   'main.tableAria': 'ヴィジュネル表（横スクロール）',
 
@@ -264,6 +265,7 @@ const en = {
   'main.outputLabel': 'Output:',
   'main.copyTitle': 'Copy to the clipboard',
   'main.copyToast': 'Copied.',
+  'main.copyFailed': 'Could not copy. Copy the selected result manually.',
   'main.vizAria': 'Letter mapping table (scrolls sideways)',
   'main.tableAria': 'Vigenère table (scrolls sideways)',
 

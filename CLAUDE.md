@@ -58,6 +58,11 @@ All three feature modules are statically imported and initialized once. ARIA tab
 3. Key repetition: Extend key to match the sanitized letter count
 4. Pure character operations receive offset explicitly (only numeric 1 selects A=1)
 
+Extract ASCII A-Z/a-z before uppercasing in every input/key path. Non-ASCII case expansion must not
+affect output, visualization or OTP lengths. Copy success requires writeText resolution or a true
+execCommand result. Failed copies select the output and show a localized notice. Result revisions
+and copy-attempt IDs suppress stale asynchronous notifications and fallbacks.
+
 #### Interactive Visualization System
 - Container-level mouseover/mouseout/click delegation triggers coordinated highlighting across:
   - Character correspondence table (plaintext/key/ciphertext columns)

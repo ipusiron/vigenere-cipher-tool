@@ -49,7 +49,7 @@ export const validateCaesarInputs = () => {
   
   // 鍵検証（自動的に大文字変換と非英字除去）
   const originalKey = keyInput.value;
-  const sanitizedKey = originalKey.toUpperCase().replace(/[^A-Z]/g, '');
+  const sanitizedKey = sanitize(originalKey);
   keyInput.value = sanitizedKey;
   
   const keyValidation = validateCaesarKey(sanitizedKey);

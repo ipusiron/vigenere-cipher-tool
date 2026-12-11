@@ -63,8 +63,8 @@ Vigenere Cipher Toolは、ブラウザー内でヴィジュネル暗号の暗号
 ![暗号化と対応表](assets/screenshot3.png)
 > *A=0でATTACK AT DAWNを暗号化した結果と、平文・鍵・出力の対応表。*
 
-![書式保持とダークテーマ](assets/screenshot4.png)
-> *空白と大文字小文字を保つ形式。ダークテーマで検証メッセージも確認できます。*
+![ASCII英字の処理と書式保持](assets/screenshot7.png)
+> *AßBを鍵BCで処理した結果。対象はABで、書式保持ではßを残してBßDになります。対応表もABの2文字です。*
 
 ![A=1のタブラ・レクタ研究](assets/screenshot5.png)
 > *HとKからSを求める式と、表の交点のハイライト。*
@@ -169,6 +169,10 @@ Vigenere Cipher Toolは、ブラウザー内でヴィジュネル暗号の暗号
 3. **鍵の入力**: 暗号化・復号に使用する鍵を英字で入力（例: `LEMON`）
 4. **実行**: 「実行」ボタンをクリックすると結果が表示
 5. **結果取得**: 📋 コピーアイコンで結果をクリップボードにコピー
+
+処理する文字はASCII英字のA〜Z・a〜zです。大文字化する前に対象の英字だけを取り出すため、`ß`・`ﬃ`・`ı`などを別の英字へ置き換えません。鍵とワンタイムパッドの文字数も同じ基準で扱います。`AßB`を鍵`BC`、A=0で暗号化すると`BD`、書式保持では`BßD`になります。
+
+コピーできない場合は失敗を表示し、結果を選択します。そのまま手動でコピーしてください。画面右上の月・太陽のボタンでダーク・ライトを切り替えられます。
 
 **可視化の活用**
 - **文字対応テーブル**: 平文・鍵・出力の対応関係を確認
@@ -366,7 +370,8 @@ vigenere-cipher-tool/
 │   ├── screenshot3.png
 │   ├── screenshot4.png
 │   ├── screenshot5.png
-│   └── screenshot6.png
+│   ├── screenshot6.png
+│   └── screenshot7.png    # ASCII英字の処理と書式保持
 ├── css/
 │   ├── base/
 │   │   └── variables.css
@@ -417,6 +422,7 @@ vigenere-cipher-tool/
 └── test/
     ├── cipher.test.js
     ├── contrast.test.js
+    ├── copy.test.js        # コピー失敗・非同期通知・鍵入力の検証
     ├── format.test.js
     ├── formula.test.js
     ├── helpers.js

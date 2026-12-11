@@ -12,7 +12,7 @@ const placeholders = (message) => [...message.matchAll(/\{(\w+)\}/g)].map(match 
 
 test('both dictionaries hold the same keys', () => {
   assert.deepEqual(Object.keys(I18n.ja).sort(), Object.keys(I18n.en).sort());
-  assert.equal(Object.keys(I18n.ja).length, 193);
+  assert.equal(Object.keys(I18n.ja).length, 194);
 });
 
 test('substitution names agree between the two languages', () => {
