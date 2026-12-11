@@ -13,7 +13,7 @@ export const CHAR_CODE_A = 'A'.charCodeAt(0);
  * @returns {string} サニタイズされた文字列
  */
 export const sanitize = (input) => {
-  return input.toUpperCase().replace(/[^A-Z]/g, '');
+  return input.replace(/[^A-Za-z]/g, '').toUpperCase();
 };
 
 /**

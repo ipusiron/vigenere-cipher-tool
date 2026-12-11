@@ -114,18 +114,20 @@ export const displayValidationMessage = (warningElement, errorElement, validatio
 
 /**
  * トーストメッセージを表示
- * 文言はHTML側の data-i18n が持つので、ここでは表示の切り替えだけを行う。
+ * 文言は呼び出し側で用意し、ここでは表示時間を管理する。
  * @param {HTMLElement} element - トースト要素
  * @param {number} duration - 表示時間（ミリ秒）
  */
+const toastTimers = new WeakMap();
 export const showToast = (element, duration = 2000) => {
   if (!element) return;
 
   element.classList.add('show');
-
-  setTimeout(() => {
+  clearTimeout(toastTimers.get(element));
+  toastTimers.set(element, setTimeout(() => {
     element.classList.remove('show');
-  }, duration);
+    toastTimers.delete(element);
+  }, duration));
 };
 
 /**

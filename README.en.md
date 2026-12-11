@@ -27,8 +27,8 @@ the Caesar cipher and the one-time pad.
 ![Encryption and the letter mapping](assets/screenshot3.png)
 > *ATTACK AT DAWN encrypted in A=0 mode, with the plaintext, key, and output lined up.*
 
-![Layout preserved, dark theme](assets/screenshot4.png)
-> *The format that keeps spaces and letter case. The validation messages show up in the dark theme too.*
+![ASCII letters and preserved layout](assets/screenshot7.png)
+> *AßB with key BC: only AB is processed, producing BßD when preserving the layout. The mapping also contains just A and B.*
 
 ![Tabula recta study in A=1 mode](assets/screenshot5.png)
 > *The arithmetic that turns H and K into S, with the crossing cell highlighted.*
@@ -137,6 +137,10 @@ experiment waits until you generate a new one.
 3. **Enter a key**: type the key in letters (for example `LEMON`)
 4. **Run**: press Run and the result appears
 5. **Take the result**: the 📋 icon copies it to the clipboard
+
+Only ASCII letters A–Z and a–z are processed. They are extracted before uppercasing, so `ß`, `ﬃ`, and `ı` do not turn into other letters. Keys and one-time-pad lengths use the same rule. Encrypting `AßB` with key `BC` in A=0 mode gives `BD`, or `BßD` when preserving the layout.
+
+If copying fails, the tool displays a failure message and selects the result so you can copy it manually. The moon/sun button at the top right switches between dark and light themes.
 
 **Getting the most out of the visuals**
 - **Letter mapping table**: check how plaintext, key, and output line up
@@ -347,7 +351,8 @@ vigenere-cipher-tool/
 │   ├── screenshot3.png
 │   ├── screenshot4.png
 │   ├── screenshot5.png
-│   └── screenshot6.png
+│   ├── screenshot6.png
+│   └── screenshot7.png    # ASCII letters and preserved layout
 ├── css/
 │   ├── base/
 │   │   └── variables.css
@@ -398,6 +403,7 @@ vigenere-cipher-tool/
 └── test/
     ├── cipher.test.js
     ├── contrast.test.js
+    ├── copy.test.js        # Copy failures, stale notifications and key input
     ├── format.test.js
     ├── formula.test.js
     ├── helpers.js

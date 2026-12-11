@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import {
   sanitize, vigenere, encryptChar, decryptChar, findKeyChar, vigenerePreserve, groupBy5, formatOutput
 } from '../js/core/cipher.js';
+import { analyzeInput } from '../js/core/input.js';
 
 const examples = [
   ['ATTACK AT DAWN', 'LEMON', 'LXFOPVEFRNHR', 'MYGPQWFGSOIS'],
@@ -86,3 +87,26 @@ test('boundaries and strict offset', () => {
     assert.equal(findKeyChar('A', 'A', offset), 'A');
   }
 });
+
+for (const ignored of ['ß', 'ﬃ', 'ı', 'ſ', 'K', '😀']) {
+  test(`non-ASCII ${ignored} never becomes cipher input or key letters`, () => {
+    const text = `a${ignored}B`;
+    assert.equal(sanitize(text), 'AB');
+    assert.equal(sanitize(text).length, analyzeInput(text).letters);
+    assert.equal(sanitize(ignored), '');
+    for (const offset of [0, 1]) {
+      const expected = offset ? 'CE' : 'BD';
+      const result = vigenere(text, `b${ignored}c`, 'encrypt', offset);
+      assert.equal(result.result, expected);
+      assert.deepEqual(result.visualization, [
+        { plain: 'A', key: 'B', result: expected[0] },
+        { plain: 'B', key: 'C', result: expected[1] }
+      ]);
+      assert.equal(formatOutput(text, 'BC', 'encrypt', offset, 'group5'), expected);
+      const kept = formatOutput(text, `b${ignored}c`, 'encrypt', offset, 'preserve');
+      assert.equal(kept, expected[0].toLowerCase() + ignored + expected[1]);
+      assert.equal(vigenere(kept, 'BC', 'decrypt', offset).result, 'AB');
+      assert.equal(vigenerePreserve(kept, 'BC', 'decrypt', offset), text);
+    }
+  });
+}

@@ -74,13 +74,13 @@ export const validateLabText = (text) => {
  * @returns {ValidationResult} 検証結果
  */
 export const validateCaesarKey = (key) => {
-  const trimmedKey = key.trim().toUpperCase();
+  const trimmedKey = key.trim();
 
   if (!trimmedKey) {
     return silent(false);
   }
 
-  if (!/^[A-Z]$/.test(trimmedKey)) {
+  if (!/^[A-Za-z]$/.test(trimmedKey)) {
     return { isValid: false, type: 'error', key: 'error.caesarKey', params: {} };
   }
 

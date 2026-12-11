@@ -170,7 +170,7 @@ const initLanguageToggle = () => {
     regenerateAllTables();
     updateTableExample();
     refreshMessages();
-    refreshMainResult();
+    refreshMainResult(true);
     refreshResearchResults();
     refreshLabResults();
   });

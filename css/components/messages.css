@@ -50,7 +50,7 @@
 /* トースト通知 */
 .copy-toast {
   position: absolute;
-  top: -40px;
+  bottom: calc(100% + 8px);
   right: 0;
   background: var(--button-bg);
   color: var(--button-text);
@@ -58,7 +58,9 @@
   border-radius: var(--border-radius);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 3rem));
+  white-space: normal;
   opacity: 0;
   transform: translateY(10px);
   transition: all var(--transition-speed);

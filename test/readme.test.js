@@ -25,7 +25,7 @@ test('README limits and all four relative screenshots match implementation', () 
   assert.ok(text.includes(`${VIZ_MAX_CHARS.toLocaleString('en-US')}文字`));
   const images = [...text.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(match => match[1])
     .filter(path => !/^https?:/.test(path));
-  assert.deepEqual(images, [3, 4, 5, 6].map(n => `assets/screenshot${n}.png`));
+  assert.deepEqual(images, [3, 7, 5, 6].map(n => `assets/screenshot${n}.png`));
   for (const path of images) assert.ok(existsSync(resolve(root, path)), path);
 });
 

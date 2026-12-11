@@ -9,17 +9,21 @@ import { readFileAsText } from '../core/utils.js';
 import { normalizeLoadedText, linkParams, urlWithoutText, MAX_TEXT_LENGTH } from '../core/input.js';
 import { getIndexingOffset } from '../core/indexing-mode.js';
 import { mainTabElements } from '../ui/dom-elements.js';
-import { displayValidationMessage, showToast, showWarning, showError } from '../ui/message-display.js';
+import { displayValidationMessage, showToast, showWarning, showError, renderMessage } from '../ui/message-display.js';
 import { displayVisualization, highlightTableCell, clearTableHighlight } from '../ui/table-generator.js';
 import { I18n } from '../i18n.js';
 
 let hasResult = false;
+let resultRevision = 0;
+let copyAttempt = 0;
 // 読み込みの指摘は訳した文ではなく {key, params} で持つ。言語を変えても訳し直せる。
 let loadWarning = null;
 // ファイルやURLに対する指摘。検証の描き直しで消えないよう、入力が変わるまで持ち続ける。
 let loadError = null;
 
 export const clearMainResult = () => {
+  resultRevision++;
+  mainTabElements.copyToast().classList.remove('show');
   hasResult = false;
   mainTabElements.sanitizedText().value = '';
   mainTabElements.outputText().value = '';
@@ -50,8 +54,8 @@ const showLoadError = (key, params = {}) => {
   showError(mainTabElements.inputTextError(), key, params);
 };
 
-export const refreshMainResult = () => {
-  if (hasResult) processText();
+export const refreshMainResult = (preserveCopyStatus = false) => {
+  if (hasResult) processText(preserveCopyStatus);
 };
 
 /**
@@ -96,14 +100,13 @@ export const handleKeyInput = (event) => {
   const cursorPosition = input.selectionStart;
   
   // 大文字変換と非英字文字の除去
-  const sanitizedValue = originalValue.toUpperCase().replace(/[^A-Z]/g, '');
+  const sanitizedValue = sanitize(originalValue);
   
   // 入力値を更新
   input.value = sanitizedValue;
   
   // カーソル位置を復元（削除された文字数を考慮）
-  const removedChars = originalValue.length - sanitizedValue.length;
-  const newCursorPosition = Math.max(0, cursorPosition - removedChars);
+  const newCursorPosition = sanitize(originalValue.slice(0, cursorPosition)).length;
   input.setSelectionRange(newCursorPosition, newCursorPosition);
   
   // 警告メッセージの表示/非表示
@@ -120,7 +123,7 @@ export const handleKeyInput = (event) => {
 /**
  * テキスト処理（暗号化・復号の実行）
  */
-export const processText = () => {
+export const processText = (preserveCopyStatus = false) => {
   if (!validateMainInputs()) return;
   if (mainTabElements.inputText().value.length > MAX_TEXT_LENGTH) {
     applyLoadedText(mainTabElements.inputText().value);
@@ -131,6 +134,10 @@ export const processText = () => {
   const inputText = mainTabElements.inputText().value;
   const offset = getIndexingOffset();
   const format = mainTabElements.outputFormat().value;
+  if (preserveCopyStatus !== true) {
+    resultRevision++;
+    mainTabElements.copyToast().classList.remove('show');
+  }
   mainTabElements.sanitizedText().value = sanitize(inputText);
   const { visualization } = vigenere(inputText, key, mode, offset);
   mainTabElements.outputText().value = formatOutput(inputText, key, mode, offset, format);
@@ -167,20 +174,30 @@ export const copyToClipboard = async () => {
     return;
   }
   
+  const revision = resultRevision;
+  const attempt = ++copyAttempt;
+  const isCurrent = () => revision === resultRevision && attempt === copyAttempt;
+  const notify = (key) => {
+    if (!isCurrent()) return;
+    renderMessage(mainTabElements.copyToast(), key);
+    showToast(mainTabElements.copyToast(), key === 'main.copyFailed' ? 6000 : 2000);
+  };
+  mainTabElements.copyToast().classList.remove('show');
   try {
     await navigator.clipboard.writeText(outputText);
-    showToast(mainTabElements.copyToast());
+    notify('main.copyToast');
   } catch (err) {
+    if (!isCurrent()) return;
     // フォールバック（古いブラウザ対応）
     const textArea = mainTabElements.outputText();
+    textArea.focus();
     textArea.select();
     textArea.setSelectionRange(0, outputText.length);
     
     try {
-      document.execCommand('copy');
-      showToast(mainTabElements.copyToast());
+      notify(document.execCommand('copy') ? 'main.copyToast' : 'main.copyFailed');
     } catch (fallbackErr) {
-      console.error('Copy operation failed');
+      notify('main.copyFailed');
     }
   }
 };
